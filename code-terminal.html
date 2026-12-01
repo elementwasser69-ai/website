@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>СВЯЗЬ</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050605;
+    --glow: #b9ffcf;
+    --text: #8fd3a5;
+    --dim: #3e5c48;
+    --faint: #1a261e;
+    --red: #ff4a3d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  /* CRT-Effekte */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 10;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.28) 3px);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 11;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.85) 100%);
+  }
+  .screen {
+    min-height: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 56px 16px 80px;
+    display: flex; flex-direction: column; gap: 36px;
+    animation: flicker 6s infinite;
+  }
+  @keyframes flicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: .82; }
+    98% { opacity: 1; }
+    99% { opacity: .9; }
+  }
+  header { text-align: center; }
+  .title {
+    font-family: "VT323", monospace;
+    font-size: clamp(64px, 16vw, 120px);
+    line-height: .9;
+    letter-spacing: .12em;
+    color: var(--glow);
+    text-shadow: 0 0 6px rgba(185,255,207,.55), 0 0 28px rgba(143,211,165,.25);
+  }
+  .title.glitch { animation: glitch .35s steps(2) 1; }
+  @keyframes glitch {
+    0% { transform: translate(0); text-shadow: -3px 0 var(--red), 3px 0 #3df; }
+    50% { transform: translate(2px,-1px); }
+    100% { transform: translate(0); text-shadow: 0 0 6px rgba(185,255,207,.55); }
+  }
+  .sub {
+    margin-top: 14px;
+    font-size: 12px;
+    letter-spacing: .35em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .status {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    font-size: 12px; color: var(--dim);
+    border-top: 1px solid var(--faint); border-bottom: 1px solid var(--faint);
+    padding: 8px 0;
+  }
+  .mute { border: 0; padding: 0; font-family: inherit; font-size: 12px; letter-spacing: 0; color: var(--dim); }
+  .mute:hover, .mute:focus-visible { background: transparent; color: var(--text); text-decoration: underline; }
+  .status b { color: var(--text); font-weight: 500; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); margin-right: 6px; animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+
+  form { display: flex; flex-direction: column; gap: 12px; }
+  label { font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: var(--dim); }
+  .row { display: flex; gap: 10px; }
+  .prompt {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    border: 1px solid var(--dim); background: rgba(143,211,165,.03);
+    padding: 0 14px;
+  }
+  .prompt span { font-family: "VT323", monospace; font-size: 30px; color: var(--glow); }
+  input {
+    flex: 1; min-width: 0;
+    background: transparent; border: 0; outline: 0;
+    color: var(--glow);
+    font-family: "VT323", monospace; font-size: 30px; letter-spacing: .18em;
+    padding: 10px 0;
+    caret-color: var(--glow);
+    text-transform: uppercase;
+  }
+  input::placeholder { color: var(--faint); }
+  .prompt:focus-within { border-color: var(--text); box-shadow: 0 0 18px rgba(143,211,165,.12); }
+  button {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--dim);
+    font-family: "VT323", monospace; font-size: 24px; letter-spacing: .15em;
+    padding: 0 20px; cursor: pointer;
+  }
+  button:hover, button:focus-visible { color: var(--bg); background: var(--text); outline: 0; }
+  button:disabled { opacity: .4; cursor: wait; }
+
+  .log { display: flex; flex-direction: column; gap: 6px; min-height: 1.6em; }
+  .line { white-space: pre-wrap; word-break: break-word; }
+  .line.err { color: var(--red); }
+  .line.dim { color: var(--dim); }
+  .line.big { font-family: "VT323", monospace; font-size: 34px; color: var(--glow); line-height: 1.1; }
+  .line a {
+    color: var(--glow); text-decoration: none;
+    border-bottom: 1px dashed var(--glow);
+  }
+  .line a:hover { background: var(--glow); color: var(--bg); }
+  .entry { border-left: 2px solid var(--dim); padding-left: 14px; display: flex; flex-direction: column; gap: 6px; }
+  .table { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 18px; font-size: 14px; }
+  .table .x { color: var(--red); }
+  .video { position: relative; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--dim); background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; filter: saturate(.85); }
+  .cursor::after { content: "█"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+
+  footer { margin-top: auto; text-align: center; font-size: 11px; color: var(--faint); letter-spacing: .2em; }
+
+  .shake { animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+
+  /* leichtes Bildrauschen */
+  .noise {
+    position: fixed; inset: -50%; pointer-events: none; z-index: 9; opacity: .05;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grain .9s steps(4) infinite;
+  }
+  @keyframes grain {
+    0% { transform: translate(0,0); } 25% { transform: translate(-3%,2%); }
+    50% { transform: translate(2%,-3%); } 75% { transform: translate(-2%,-1%); } 100% { transform: translate(0,0); }
+  }
+
+  @media (max-width: 480px) {
+    .row { flex-direction: column; }
+    button { padding: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .screen, .dot, .cursor::after, .title.glitch, .shake, .noise { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+<main class="screen">
+  <header>
+    <h1 class="title" id="title">СВЯЗЬ</h1>
+    <p class="sub">verbindung hergestellt</p>
+  </header>
+
+  <div class="status">
+    <span><span class="dot"></span>Kanal offen</span>
+    <span>Leser: <b id="readers">1</b></span>
+    <span id="clock">--:--:--</span>
+    <button type="button" id="mute" class="mute" aria-pressed="false">ton: an</button>
+  </div>
+
+  <form id="form" autocomplete="off">
+    <label for="code">Was hast du gefunden?</label>
+    <div class="row">
+      <div class="prompt"><span>&gt;</span><input id="code" name="code" spellcheck="false" placeholder="_ _ _ _ _ _" maxlength="32"></div>
+      <button type="submit" id="btn">ÖFFNEN</button>
+    </div>
+  </form>
+
+  <section class="log" id="log" aria-live="polite">
+    <div class="line dim cursor">warte auf eingabe</div>
+  </section>
+
+</main>
+
+<script>
+const VAULT = [{"s":"mt6Nk17BK1LRKE/fU9AlRA==","i":"n0sNtpeqDEUk52YL","c":"dWWQgqt37Vli/tiUeP/C1CaIUb7a0xlugVW05PPv1xkEPXi87nEvscRVZU8RpZ+D96b2MEoFf8eIwWPHZqpYHfyYE9kGI2l6Ys3NS0WbsSGNfdvyN+KCM8aRxYrrKkJhe7sJWRjwkNAmEkiupiaT1MMCOiYpEkmW1Xr5xFnamQPRhhg0WiOVbH7ARPsFwvEKCJ+gKvqv+Xmxr+6Zvw/Haslh4i443s+BeMTz2JAgNAxEsBGatJkO5L0wn4EsxUJME9GOcvX/ALFcs13Ir89DNYfxHCQt/g1nur+c1VFZ8uOkx2phnJAsH5+vXY5Vdp2Bytzpn8KwjoodC8GaComaHgah3uwdJVqniOERA/Dquh+K+xVQX1RbVO0xEEGFab1tRep8hWMw0RKlkQT0sMcNvzFMTwKL32W3hQz2a8/weJH4JInqMPjStBO0QaYGofBtkwBvQxZ+lq91fupFH4r6oMNRIXCo+0fjbvuPfYW9fgfxJck59YGV0ypkyuVjP5taHGTftlikfwGwT/AxMjRosaoOFyvsU+yGNaAsd6sWZH1RtGSDVR3WBhtlOn9eZ9NgoJTfZmNda0S+nNxKQTVd6blmLqAkdofdXOy+LG+bxUqzeg2HBdUSav7ZqHofGFb53J+Pq049RVwye35asvkDfxKdfTclyOA8yRfETq9gqna0tDj5zr9LnXlIC+r62BOglsJ1ChEXal564sMqhfCmNAa4vruSquc4wssQ5P6VsM8Zu1AGm+YplcNGPNtpQ0A+OVfvTl/TjVAK2xAX0tpU3bZsBuMtkzByKnrmjnrFhv9XlqkAOaOcviQEHHr2lEXYdoRiT6rkGOI6L8lAeR6igkqhIPhJEp0qYJvy833xC6wXLHS4vRA3TYs9CywDUwroPpIlwGCcgq486p6lHHRMCX1RZtSpn3hF5T7vlw=="},{"s":"S8OkfBmvW471ys++ssFPMA==","i":"s4rSgROfDE6cxVKn","c":"a0BW61mgGY/M2xsmBC8g4ohbJFE9Wach6FdWlFY5Sipzow3GfbEbAiqKD1shv4W6zZY/1zbo6cRApXHZSNEDPej9goe55yWylWJWHvsnhTPMIwDy/UEQL8FseWHeNwK6A6TM3eFtQ50MpxvqPzVlHeG18g=="},{"s":"mYvDNQjvZsNQdVxbt1g3aQ==","i":"Ctd+kSrCxBhpNTdv","c":"pNpOtkj68n29sq0X5NwBsyvcsDBHVfwu7c1HeoL/JADKZ0NQZkIAxUCfCpgdB+KTCVdUyy1fS5c0FGva/Nnfjzys7c/1igARByTmDo79YN8j1/EJofFZdYB3zq9L1oAZ2L6B77tWHZDcXNLrInNnVRszvmVJl2KtpWdC4vy4gCu7wzzZZ5PvD8ZfQtOLmucuvTLmhkknB2pt9czrJxFcBHvlegfdg6+qbTsJ5N1YWXiRhfmFq9Mmp5V/Qk0lxUAFu4V5m821TnpsxGtHFA34PYdqHTX+Pq35sQABbaH01GiVG3KFqjuNvRiL3SFBPrxkgrpdEoP4g0tIoYrS/MPvUbnxB4Fzlj5125LKRO0lLu+O3k0q3idGmPo/MYJK5dYNk62ykW0E7Yy8rPz18HJfeHBo4I/02WXhGptwZL0V"},{"s":"J9X4/2MempJFFciQtbPQRw==","i":"fhgW200ZE4vH7wi+","c":"p/RzKzu/Tq8uQ17L712/TpFrgH5LIMpI7oHPU94Q02M4dZS8iJz5wZt/2aBAoGil+YP5FvjLmk7ja5fn6JXUf9Mk9qpD31IPsHMjzTtmdGQuwH2VYRlsd0PmQrNFAXyvUt8Ioq8HZIo1MEYw6b/e9oXPYEAWg25Mbl5qwb9+UfqBaeQ8EQvyzn75MqM/rd15P0BnZN3Q9ou8LQ=="},{"s":"is5hllQ6iXNF9tvF+n3gSg==","i":"WILWKBjvvLXU0cnF","c":"O3spcSIIqNABiflTp3KIBKQ3GvzNinQlYuGI5ItJUeHAW/S0tcKaQfNcbxXcYJXVr12ATdk4OABp+Jw4UgM4MbGqCOkx1icqcCiCJ3JRzfRl/xTCHvjXotNTeU9g6Z6rdwSeduPknUTy2+5UcCWKdKcbBoah8lmwRLRx50uEP9hO97cSAlZgIgz1eM5ac7b9uPAXxrNW1vaJsGM1U8XaQZg1e0SC2G0xz+Upt2AWLvepfDEhmbNA4cN1TI/5SIbLLwuptTywQRgKmGgqKD3i/jaNMsu8l57smwAOq890cWcQQREFqm54FAQ7AXzzTkvG/oqIqCSQD0qtqGvZkcjZdtYSQ9vCEVxuUdcS57kfmPjifTCw5VkIS9a9+TCgD2t9OAU97lR0DIaEpbyBUGRdYqoNqDcQAf/oEteLm8n2kJ2j+hDO65gIA5Z7Zx2UksrQlneJGQTtdgpdcZE0DCiVYUY6UveLxKHyszEiJ2xkF9b+5Fzkpqawqc7fVlV4t/dRj+fF7aMmmji50imipr4wp8zfZd9wPKll9M4XxU+r/iYUDwoD0ugOfvO1xTlyThR/T7b+X9hZIGJ9AFogaCoabsU9CB2m/p1AHEVudNxDlNwsD0ZaPFaYzMhFWLFmFRFP6R+SssChfxtJC7OS0iX47YBB+4dPZdQXL1aHmwQUNhbcwBtEjNDCl7Dgy1vvI2Dl8ELUD2wdGcfwd8sGy0MRZGBTyNVwhEjABga/9oEssg50roDes68SpdYL+MQAWb6AYx0IbV3kl3YICMFdCgUa3Ct0Cq1Pohdi40N5cifnS4zv1Di14sa8vPoW8+/MtneA2tDVGin2MtXfY2fAyGIPKIJIw19Exuu0qy726B2TGcS+NwWjr5eRvFmdNDEkoYe59mz/TlT2lWGOdoca4aFLZVQfgHe7nR4OU9yBgaebLD5j9fQsegga5jwIM39nBt4D6Z3+0rrWb9BTAIR5BqQ7O05PkP7E8cZpe2QFwfRmn4H9BP/KLXhC+kfajAgjQk5nIXohng/2"},{"s":"Oi+tCIrdcejuvBnYLfcP2Q==","i":"rLQWGIL+1D72iR8k","c":"iVmFwIGXqronYxOyMXmiQ/03iUYKTT+1M0h9ai+x/POOT5lpqGRZViLf4DjckKXpDAMMkpVBvfl+05L36cgVDdsPEDD55/l7gfTpP8p07CLUkalFkr8o39X9b9adBTNvfxM7l4lSTkgoSyMLWJtdiJGuYpSzdmxpiVlt+LWMd8/hMUPBtNcTlVgWoT0SgHpnVlzIETmb3dlG+OVpl1rR0fL0CYv5+mpdyB1+O5TMHb6IbCUnlF3w4PUNZOxiz6OI2hAKuaNEAk2QkyNTEo+2ZjFEYT8979X33gmxMsNMnqCOvV+ncYC77j1dfTz37HVUyO1C3vinGLs4C6Q746bspu5hTx5WaEVNwYApA0pi6E2stRcnUHyZlPzolRtYghGUzKvDhdbpgw14Q5FdLAd7L39/Sn6/"},{"s":"1dbEwh6830x92YX5WdGj3g==","i":"yqKbRSCG2QrEfkXI","c":"BPFOMmbeCR5Qt4Eb8YyBsv7w5wzK11wSQPsfQYNPc4BMQfq/sUKQIQrK92KzJbvrJvjLhFARCcx1Cm0AqjhkJXLiLu653DHWngfet6DYl3l+Nfma4iJKaBruUmy2XWnFafQ4kCk8YIQFDpC2BBw/ltk1LMNZgpwsrGBnsYKjLX6aM1CSd8k1Tf5Qafz2ZUN88jjyobD1cdsBu/uU3WtNuTsXVEBO4o03oOd63W8Es4MsVifDhuhMp4AsNBtf5JnR4r290ScPUHsYCMZazTW/zO8wp6LcM4U7JLbKjk2V+vZdyUQEqQUYXN4mPUIZzs5dfxTEoYB/uGggIzzwjg5kqIR16uKwhsPzfNGiG2h0PzBgRNwhQ1LjFRp3ahRHsBYORGu42HsFxGXkJywhR15V2nFlk7Pb6ivhncuHNNqToQ=="}];
+const ITER = 60000;
+
+const $ = (id) => document.getElementById(id);
+const log = $("log"), input = $("code"), btn = $("btn"), form = $("form"), title = $("title");
+
+
+function b64(s) { return Uint8Array.from(atob(s), c => c.charCodeAt(0)); }
+function norm(s) { return s.trim().replace(/\s+/g, "").toUpperCase(); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function unlock(code) {
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveKey"]);
+  for (const e of VAULT) {
+    const key = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(e.s), iterations: ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    try {
+      const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(e.i) }, key, b64(e.c));
+      return new TextDecoder().decode(pt);
+    } catch (_) {}
+  }
+  return null;
+}
+
+async function type(el, text, speed = 18) {
+  el.classList.add("cursor");
+  for (let i = 0; i < text.length; i++) {
+    el.textContent += text[i];
+    await sleep(speed);
+  }
+  el.classList.remove("cursor");
+}
+
+function say(text, cls = "") {
+  const d = document.createElement("div");
+  d.className = "line " + cls;
+  log.appendChild(d);
+  return type(d, text);
+}
+
+async function reveal(html) {
+  const wrap = document.createElement("div");
+  wrap.className = "entry";
+  wrap.innerHTML = html;
+  const parts = Array.from(wrap.children);
+  wrap.innerHTML = "";
+  log.appendChild(wrap);
+  for (const p of parts) {
+    p.style.opacity = 0;
+    wrap.appendChild(p);
+    await sleep(260);
+    p.style.transition = "opacity .4s";
+    p.style.opacity = 1;
+  }
+}
+
+// ---------- Audio ----------
+let audio = null, master = null, ambient = null, muted = false;
+function ensureAudio() {
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      master = audio.createGain();
+      master.gain.value = 1;
+      master.connect(audio.destination);
+    }
+    if (audio.state === "suspended") audio.resume();
+  } catch (_) {}
+  return audio;
+}
+
+// leises Grundrauschen, startet beim ersten Klick oder Tastendruck
+function startAmbient() {
+  if (ambient || !ensureAudio()) return;
+  const len = audio.sampleRate * 4;
+  const buf = audio.createBuffer(1, len, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) {            // braunes Rauschen, weich und tief
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+    d[i] = last * 3.5;
+  }
+  const src = audio.createBufferSource();
+  src.buffer = buf; src.loop = true;
+  const lp = audio.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = 1100;
+  const g = audio.createGain();
+  g.gain.value = 0;
+  g.gain.linearRampToValueAtTime(0.015, audio.currentTime + 3);   // langsam einblenden
+  // ganz leichtes "Atmen" im Rauschen
+  const lfo = audio.createOscillator(), lfoGain = audio.createGain();
+  lfo.frequency.value = 0.08; lfoGain.gain.value = 0.004;
+  lfo.connect(lfoGain).connect(g.gain);
+  // kaum hörbares Netzbrummen wie bei einem alten Monitor
+  const hum = audio.createOscillator(), humGain = audio.createGain();
+  hum.type = "sine"; hum.frequency.value = 50; humGain.gain.value = 0.003;
+  hum.connect(humGain).connect(master);
+  src.connect(lp).connect(g).connect(master);
+  src.start(); lfo.start(); hum.start();
+  ambient = true;
+}
+["pointerdown", "keydown"].forEach(ev =>
+  window.addEventListener(ev, startAmbient, { once: false, passive: true }));
+
+// richtiger Code: zwei weiche, aufsteigende Töne
+function successSound() {
+  if (!ensureAudio()) return;
+  const t0 = audio.currentTime;
+  const out = audio.createGain();
+  out.gain.value = 0.22;
+  const lp = audio.createBiquadFilter();
+  lp.type = "lowpass"; lp.frequency.value = 2200;
+  out.connect(lp).connect(master);
+  [[392, 0], [587.33, 0.13], [783.99, 0.26]].forEach(([f, off], n) => {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = "triangle";
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0 + off);
+    g.gain.exponentialRampToValueAtTime(n === 2 ? 0.9 : 0.6, t0 + off + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + (n === 2 ? 0.9 : 0.22));
+    o.connect(g).connect(out);
+    o.start(t0 + off); o.stop(t0 + off + 1);
+  });
+}
+
+$("mute").addEventListener("click", () => {
+  muted = !muted;
+  if (ensureAudio()) master.gain.setTargetAtTime(muted ? 0 : 1, audio.currentTime, 0.05);
+  $("mute").textContent = muted ? "ton: aus" : "ton: an";
+  $("mute").setAttribute("aria-pressed", String(muted));
+});
+
+// Error-Sound: kurzes, verzerrtes Doppel-Brummen
+function errorSound() {
+  try {
+    if (!ensureAudio()) return;
+    const t0 = audio.currentTime;
+    const out = audio.createGain();
+    out.gain.value = 0.18;
+    out.connect(master);
+    [0, 0.16].forEach((offset, n) => {
+      const osc = audio.createOscillator();
+      const g = audio.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(n ? 110 : 140, t0 + offset);
+      osc.frequency.exponentialRampToValueAtTime(n ? 55 : 90, t0 + offset + 0.14);
+      g.gain.setValueAtTime(0.0001, t0 + offset);
+      g.gain.exponentialRampToValueAtTime(1, t0 + offset + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + offset + 0.14);
+      osc.connect(g).connect(out);
+      osc.start(t0 + offset);
+      osc.stop(t0 + offset + 0.15);
+    });
+    // kurzes Rauschen für den "kaputten" Klang
+    const len = Math.floor(audio.sampleRate * 0.08);
+    const buf = audio.createBuffer(1, len, audio.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const noise = audio.createBufferSource();
+    const ng = audio.createGain();
+    ng.gain.value = 0.35;
+    noise.buffer = buf;
+    noise.connect(ng).connect(out);
+    noise.start(t0);
+  } catch (_) {}
+}
+
+function glitch() {
+  title.classList.remove("glitch");
+  void title.offsetWidth;
+  title.classList.add("glitch");
+}
+
+form.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const code = norm(input.value);
+  if (!code) return;
+  // Audio direkt beim Klick freischalten, sonst blockiert der Browser den Sound
+  ensureAudio();
+  btn.disabled = true;
+  log.innerHTML = "";
+  await say("> " + code, "dim");
+  await say("suche...", "dim");
+
+  let result = null;
+  try {
+    result = await unlock(code);
+  } catch (_) {
+    await say("Verbindung fehlgeschlagen. Öffne die Seite in einem aktuellen Browser.", "err");
+    btn.disabled = false;
+    return;
+  }
+
+  glitch();
+  if (result) {
+    successSound();
+    await reveal(result);
+  } else {
+    errorSound();
+    form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
+    await say("ERROR", "err");
+  }
+  input.value = "";
+  btn.disabled = false;
+  input.focus();
+});
+
+// Uhr: steht nachts um 03:14 kurz still
+setInterval(() => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  let t = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  if (Math.random() < 0.015) t = "03:14:00";
+  $("clock").textContent = t;
+}, 1000);
+
+
+input.focus();
+</script>
+</body>
+</html>
